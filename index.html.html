@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Brew Cafe</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Prompt', sans-serif; }
+.hidden { display:none; }
+</style>
+</head>
+<body class="bg-gray-100">
+
+<nav class="bg-black text-white p-4 flex justify-between items-center">
+<h1 class="text-2xl font-bold text-green-400">☕ Cyber Brew Cafe</h1>
+<div class="space-x-4 text-sm md:text-base">
+<button onclick="แสดงหน้า('หน้าหลัก')">หน้าหลัก</button>
+<button onclick="แสดงหน้า('กาแฟ')">กาแฟ</button>
+<button onclick="แสดงหน้า('ชา')">ชา</button>
+<button onclick="แสดงหน้า('ขนมปัง')">ขนมปัง</button>
+<button onclick="แสดงหน้า('ตะกร้า')">ตะกร้า (<span id="จำนวนสินค้า">0</span>)</button>
+</div>
+</nav>
+<button onclick="แสดงหน้า('เข้าสู่ระบบ')">เข้าสู่ระบบ</button>
+<button onclick="แสดงหน้า('สมัครสมาชิก')">สมัครสมาชิก</button>
+<section id="เข้าสู่ระบบ" class="p-8 hidden">
+<h2 class="text-3xl font-bold mb-6">เข้าสู่ระบบ</h2>
+
+<div class="max-w-md bg-white p-6 rounded shadow">
+<input id="ชื่อเข้าใช้" placeholder="ชื่อผู้ใช้"
+class="border p-2 mb-3 w-full">
+
+<input id="รหัสเข้าใช้" type="password"
+placeholder="รหัสผ่าน"
+class="border p-2 mb-3 w-full">
+
+<button onclick="เข้าสู่ระบบ()"
+class="bg-green-600 text-white px-4 py-2 rounded w-full">
+เข้าสู่ระบบ
+</button>
+
+<p id="สถานะเข้าสู่ระบบ" class="mt-3 text-red-500"></p>
+</div>
+</section>
+<section id="สมัครสมาชิก" class="p-8 hidden">
+<h2 class="text-3xl font-bold mb-6">สมัครสมาชิก</h2>
+
+<div class="max-w-md bg-white p-6 rounded shadow">
+<input id="ชื่อสมัคร" placeholder="ชื่อผู้ใช้"
+class="border p-2 mb-3 w-full">
+
+<input id="รหัสสมัคร" type="password"
+placeholder="รหัสผ่าน"
+class="border p-2 mb-3 w-full">
+
+<button onclick="สมัครสมาชิก()"
+class="bg-blue-600 text-white px-4 py-2 rounded w-full">
+สมัครสมาชิก
+</button>
+
+<p id="สถานะสมัคร" class="mt-3 text-red-500"></p>
+</div>
+</section>
+
+<section id="หน้าหลัก" class="p-8">
+<h2 class="text-3xl font-bold mb-6">เมนูทั้งหมด</h2>
+<div id="ทั้งหมด" class="grid md:grid-cols-3 gap-6"></div>
+</section>
+
+<section id="กาแฟ" class="p-8 hidden">
+<h2 class="text-3xl font-bold mb-6">เมนูกาแฟ</h2>
+<div id="หมวดกาแฟ" class="grid md:grid-cols-3 gap-6"></div>
+</section>
+
+<section id="ชา" class="p-8 hidden">
+<h2 class="text-3xl font-bold mb-6">เมนูชา</h2>
+<div id="หมวดชา" class="grid md:grid-cols-3 gap-6"></div>
+</section>
+
+<section id="ขนมปัง" class="p-8 hidden">
+<h2 class="text-3xl font-bold mb-6">เมนูขนมปัง</h2>
+<div id="หมวดขนมปัง" class="grid md:grid-cols-3 gap-6"></div>
+</section>
+
+<section id="ตะกร้า" class="p-8 hidden">
+<h2 class="text-3xl font-bold mb-6">ตะกร้าสินค้า</h2>
+<div id="รายการตะกร้า" class="space-y-4"></div>
+<div class="mt-6 text-xl font-bold">
+ยอดรวมทั้งหมด: ฿<span id="ยอดรวม">0</span>
+</div>
+<button onclick="ชำระเงิน()" class="mt-4 bg-green-600 text-white px-4 py-2 rounded">
+ชำระเงิน
+</button>
+</section>
+
+<script>let ผู้ใช้ปัจจุบัน = localStorage.getItem("ผู้ใช้ปัจจุบัน") || null;
+
+function สมัครสมาชิก(){
+let user = document.getElementById("ชื่อสมัคร").value;
+let pass = document.getElementById("รหัสสมัคร").value;
+
+if(!user || !pass){
+document.getElementById("สถานะสมัคร").innerText="กรอกข้อมูลให้ครบ";
+return;
+}
+
+if(localStorage.getItem("user_"+user)){
+document.getElementById("สถานะสมัคร").innerText="ชื่อผู้ใช้นี้มีอยู่แล้ว";
+return;
+}
+
+localStorage.setItem("user_"+user,pass);
+document.getElementById("สถานะสมัคร").style.color="green";
+document.getElementById("สถานะสมัคร").innerText="สมัครสมาชิกสำเร็จ";
+}
+
+function เข้าสู่ระบบ(){
+let user = document.getElementById("ชื่อเข้าใช้").value;
+let pass = document.getElementById("รหัสเข้าใช้").value;
+
+let stored = localStorage.getItem("user_"+user);
+
+if(stored===pass){
+ผู้ใช้ปัจจุบัน = user;
+localStorage.setItem("ผู้ใช้ปัจจุบัน",user);
+alert("เข้าสู่ระบบสำเร็จ ยินดีต้อนรับ "+user);
+แสดงหน้า("หน้าหลัก");
+}else{
+document.getElementById("สถานะเข้าสู่ระบบ").innerText="ข้อมูลไม่ถูกต้อง";
+}
+}
+
+function ออกจากระบบ(){
+ผู้ใช้ปัจจุบัน=null;
+localStorage.removeItem("ผู้ใช้ปัจจุบัน");
+alert("ออกจากระบบแล้ว");
+}
+
+let ตะกร้า = JSON.parse(localStorage.getItem("ตะกร้า")) || [];
+
+const สินค้า = [
+{ id:1,name:"เอสเพรสโซ่",category:"กาแฟ",price:45,image:"https://img.wongnai.com/p/1920x0/2021/09/23/49bc4c3b4fca45eaae9cfdc53c1c945a.jpg"},
+{ id:2,name:"อเมริกาโน่",category:"กาแฟ",price:50,image:"https://obs-ect.line-scdn.net/r/ect/ect/cj03ZjU0NTZkY3M5bTVvJnM9anA2JnQ9bSZ1PTFmdmhkOGR2ZzUyMDAmaT0w"},
+{ id:3,name:"ลาเต้",category:"กาแฟ",price:60,image:"https://images.unsplash.com/photo-1461023058943-07fcbe16d735"},
+{ id:4,name:"คาปูชิโน่",category:"กาแฟ",price:60,image:"https://www.calforlife.com/image/food/ced-Cappuccino-Coffee.jpg"},
+{ id:5,name:"มอคค่า",category:"กาแฟ",price:70,image:"https://images.unsplash.com/photo-1572490122747-3968b75cc699"},
+{ id:6,name:"คาราเมลมัคคิอาโต้",category:"กาแฟ",price:75,image:"https://images.unsplash.com/photo-1485808191679-5f86510681a2"},
+{ id:7,name:"โคลด์บริว",category:"กาแฟ",price:70,image:"https://thomasthailand.co/wp-content/uploads/2020/10/ThomasTemplate_v.3_25-09_salisa_V1cover_web.jpg"},
+{ id:8,name:"อเมริกาโน่น้ำส้ม",category:"กาแฟ",price:55,image:"https://s359.kapook.com/pagebuilder/7b0ae0d8-1e23-4451-a68c-242a05ee7598.jpg"},
+{ id:9,name:"ไวท์มอคค่า",category:"กาแฟ",price:75,image:"https://image.makewebcdn.com/makeweb/m_1920x0/IhPi1ISo1/%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%B7%E0%B9%88%E0%B8%AD%E0%B8%87%E0%B8%94%E0%B8%B7%E0%B9%88%E0%B8%A1/Iced%20White%20Mocha%201.png"},
+{ id:10,name:"วานิลลาลาเต้",category:"กาแฟ",price:70,image:"https://www.debic.com/sites/default/files/2025-01/vanilla-cream-latte.jpg"},
+
+{ id:11,name:"ชาไทย",category:"ชา",price:45,image:"https://images.unsplash.com/photo-1556679343-c7306c1976bc"},
+{ id:12,name:"ชาเขียวมัทฉะ",category:"ชา",price:55,image:"https://images.unsplash.com/photo-1515823064-d6e0c04616a7"},
+{ id:13,name:"ชานมไข่มุก",category:"ชา",price:65,image:"https://lh6.googleusercontent.com/proxy/-I2SbZNRypBlTaHDuNEvvb7k5Vf0tU90i12rv-UGCgV45zYIJoH_k9M8c--BN4metFWyHcQ8U1p-ofZ_13BnCANL3obHZrwzc59sMuBLP8FhX8ftkxK8XOKnB_6ZwzcT4cx0AtvC_4il0632XACqRRUNSJkzb_x5SyRGB3sF9l3C8VoDNq9Ao1FWwylqy2-cHerPt82FmUD-e9cye0FL5zmGnnAtfRC-6Q"},
+{ id:14,name:"ชามะนาว",category:"ชา",price:40,image:"https://images.unsplash.com/photo-1497534446932-c925b458314e"},
+{ id:15,name:"ชาเอิร์ลเกรย์",category:"ชา",price:50,image:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Frisch_aufgebr%C3%BChter_EarlGrey_Tee.jpg/250px-Frisch_aufgebr%C3%BChter_EarlGrey_Tee.jpg"},
+{ id:16,name:"ชาพีช",category:"ชา",price:50,image:"https://smoosh.me/wp-content/uploads/2024/11/%E0%B8%8A%E0%B8%B2%E0%B8%9E%E0%B8%B5%E0%B8%8A%E0%B8%9E%E0%B8%A3%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B9%80%E0%B8%99%E0%B8%B7%E0%B9%89%E0%B8%AD%E0%B8%9E%E0%B8%B5%E0%B8%8A-1024x768.webp"},
+{ id:17,name:"ชาลิ้นจี่",category:"ชา",price:50,image:"https://images.unsplash.com/photo-1470337458703-46ad1756a187"},
+{ id:18,name:"ชาเขียวมะลิ",category:"ชา",price:45,image:"https://smoosh.me/wp-content/uploads/2024/07/%E0%B8%8A%E0%B8%B2%E0%B9%80%E0%B8%82%E0%B8%B5%E0%B8%A2%E0%B8%A7%E0%B8%A1%E0%B8%B0%E0%B8%A5%E0%B8%B4%E0%B9%83%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%89%E0%B8%A7-1024x683.webp"},
+{ id:19,name:"ชาดำเย็น",category:"ชา",price:35,image:"https://www.nestleprofessional.co.th/sites/default/files/styles/np_recipe_detail/public/2022-04/nestea-black-tea-540x400.jpg?itok=abNXW_oE"},
+{ id:20,name:"ชาโออิชิ",category:"ชา",price:55,image:"https://images.unsplash.com/photo-1515823064-d6e0c04616a7"},
+
+{ id:21,name:"ครัวซองต์",category:"ขนมปัง",price:45,image:"https://www.sgethai.com/wp-content/uploads/2023/10/231010-Content-%E0%B8%A7%E0%B8%B4%E0%B8%98%E0%B8%B5%E0%B8%97%E0%B8%B3-%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%87%E0%B8%95%E0%B9%8C-02.webp"},
+{ id:22,name:"เดนิชลูกเกดอัลมอนด์ครีม",category:"ขนมปัง",price:50,image:"https://www.debic.com/sites/default/files/2025-01/almond-raisin-danish.jpg"},
+{ id:23,name:"บราวนี่",category:"ขนมปัง",price:55,image:"https://food.mthai.com/app/uploads/2017/06/brownies.jpg"},
+{ id:24,name:"โดนัท",category:"ขนมปัง",price:35,image:"https://www.falconforprofessional.com/wp-content/uploads/2017/11/falcon-donut-thumbnail.jpg"},
+{ id:25,name:"วาฟเฟิล",category:"ขนมปัง",price:65,image:"https://s359.kapook.com/pagebuilder/e0dd1c14-b425-4661-8b5a-c9d6dec80057.jpg"},
+{ id:26,name:"ขนมปังกระเทียม",category:"ขนมปัง",price:40,image:"https://img.kapook.com/u/surauch/cook/GarlicBread.jpg"},
+{ id:27,name:"แซนด์วิชแฮมชีส",category:"ขนมปัง",price:75,image:"https://img-global.cpcdn.com/recipes/5efeda9cd0c1cc6c/680x781cq80/%E0%B8%A3%E0%B8%9B-%E0%B8%AB%E0%B8%A5%E0%B8%81-%E0%B8%82%E0%B8%AD%E0%B8%87-%E0%B8%AA%E0%B8%95%E0%B8%A3-%E0%B9%81%E0%B8%8B%E0%B8%99%E0%B8%94%E0%B8%A7%E0%B8%8A%E0%B9%81%E0%B8%AE%E0%B8%A1%E0%B8%8A%E0%B8%AA%E0%B9%84%E0%B8%A3%E0%B9%81%E0%B8%9B%E0%B8%87.jpg"},
+{ id:28,name:"ขนมปังชีสโทสต์",category:"ขนมปัง",price:55,image:"https://cms.dmpcdn.com/food/2023/09/16/004e80a0-5447-11ee-a400-0bf39bbbdf15_webp_original.webp"},
+{ id:29,name:"เค้กช็อกโกแลต",category:"ขนมปัง",price:70,image:"https://images.unsplash.com/photo-1606312619070-d48b4c652a52"},
+{ id:30,name:"เค้กสตรอว์เบอร์รี",category:"ขนมปัง",price:70,image:"https://images.unsplash.com/photo-1542826438-bd32f43d626f"}
+];
+
+function แสดงสินค้า(){
+document.getElementById("ทั้งหมด").innerHTML="";
+document.getElementById("หมวดกาแฟ").innerHTML="";
+document.getElementById("หมวดชา").innerHTML="";
+document.getElementById("หมวดขนมปัง").innerHTML="";
+
+สินค้า.forEach(p=>{
+let การ์ด=`
+<div class="bg-white rounded shadow overflow-hidden">
+<img src="${p.image}?auto=format&fit=crop&w=500&q=80" class="h-48 w-full object-cover">
+<div class="p-4">
+<h3 class="font-bold">${p.name}</h3>
+<p class="text-green-600 font-bold">฿${p.price}</p>
+<button onclick="เพิ่มลงตะกร้า(${p.id})"
+class="mt-2 bg-black text-white px-3 py-1 rounded">เพิ่มลงตะกร้า</button>
+</div></div>`;
+document.getElementById("ทั้งหมด").innerHTML+=การ์ด;
+document.getElementById("หมวด"+p.category).innerHTML+=การ์ด;
+});
+}
+
+function เพิ่มลงตะกร้า(id){
+let มีแล้ว=ตะกร้า.find(i=>i.id===id);
+if(มีแล้ว){ มีแล้ว.qty++; }
+else{
+let item=สินค้า.find(p=>p.id===id);
+ตะกร้า.push({...item,qty:1});
+}
+บันทึก();
+แสดงตะกร้า();
+}
+
+function แสดงตะกร้า(){
+let div=document.getElementById("รายการตะกร้า");
+div.innerHTML="";
+let รวม=0;
+
+ตะกร้า.forEach((item,index)=>{
+รวม+=item.price*item.qty;
+div.innerHTML+=`
+<div class="flex justify-between bg-white p-4 rounded shadow items-center">
+<div>${item.name}<br>฿${item.price} x ${item.qty}</div>
+<div>
+<button onclick="ลดจำนวน(${index})" class="bg-gray-300 px-2">-</button>
+<button onclick="เพิ่มจำนวน(${index})" class="bg-gray-300 px-2">+</button>
+<button onclick="ลบสินค้า(${index})" class="bg-red-500 text-white px-2">ลบ</button>
+</div>
+</div>`;
+});
+
+document.getElementById("ยอดรวม").innerText=รวม;
+document.getElementById("จำนวนสินค้า").innerText=
+ตะกร้า.reduce((sum,i)=>sum+i.qty,0);
+}
+
+function เพิ่มจำนวน(i){ ตะกร้า[i].qty++; บันทึก(); แสดงตะกร้า();}
+function ลดจำนวน(i){
+if(ตะกร้า[i].qty>1) ตะกร้า[i].qty--;
+else ตะกร้า.splice(i,1);
+บันทึก(); แสดงตะกร้า();
+}
+function ลบสินค้า(i){ ตะกร้า.splice(i,1); บันทึก(); แสดงตะกร้า(); }
+
+function ชำระเงิน(){
+if(ตะกร้า.length===0) return alert("ไม่มีสินค้าในตะกร้า");
+alert("ชำระเงินสำเร็จ ขอบคุณที่ใช้บริการ Cyber Brew Cafe ☕");
+ตะกร้า=[]; บันทึก(); แสดงตะกร้า();
+}
+
+function บันทึก(){
+localStorage.setItem("ตะกร้า",JSON.stringify(ตะกร้า));
+}
+
+function แสดงหน้า(id){
+document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+
+แสดงสินค้า();
+แสดงตะกร้า();
+
+</script>
+</body>
+</html>
